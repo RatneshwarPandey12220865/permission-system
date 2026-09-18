@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "types": {
+    "user": {},
+    "team": {
+      "relations": {
+        "member": { "this": ["user", "team#member"] },
+        "maintainer": { "this": ["user"] }
+      }
+    },
+    "folder": {
+      "relations": {
+        "parent": { "this": ["folder"] },
+        "owner": { "this": ["user", "team#member"] },
+        "editor": {
+          "union": [
+            { "this": ["user", "team#member"] },
+            { "computed": "owner" },
+            { "ttu": { "tupleset": "parent", "computed": "editor" } }
+          ]
+        },
+        "viewer": {
+          "union": [
+            { "this": ["user", "user:*", "team#member"] },
+            { "computed": "editor" },
+            { "ttu": { "tupleset": "parent", "computed": "viewer" } }
+          ]
+        },
+        "can_view": { "computed": "viewer" },
+        "can_edit": { "computed": "editor" },
+        "can_delete": { "union": [{ "computed": "owner" }, { "ttu": { "tupleset": "parent", "computed": "owner" } }] },
+        "can_share": { "union": [{ "computed": "owner" }, { "ttu": { "tupleset": "parent", "computed": "owner" } }] }
+      },
+      "adminRelations": ["can_delete", "can_share"]
+    },
+    "doc": {
+      "relations": {
+        "parent": { "this": ["folder"] },
+        "owner": { "this": ["user", "team#member"] },
+        "editor": {
+          "union": [
+            { "this": ["user", "team#member"] },
+            { "computed": "owner" },
+            { "ttu": { "tupleset": "parent", "computed": "editor" } }
+          ]
+        },
+        "viewer": {
+          "union": [
+            { "this": ["user", "user:*", "team#member"] },
+            { "computed": "editor" },
+            { "ttu": { "tupleset": "parent", "computed": "viewer" } }
+          ]
+        },
+        "blocked": { "this": ["user", "team#member"] },
+        "can_view": { "exclusion": { "base": { "computed": "viewer" }, "subtract": { "computed": "blocked" } } },
+        "can_edit": { "exclusion": { "base": { "computed": "editor" }, "subtract": { "computed": "blocked" } } },
+        "can_delete": { "union": [{ "computed": "owner" }, { "ttu": { "tupleset": "parent", "computed": "can_delete" } }] },
+        "can_share": { "union": [{ "computed": "owner" }, { "ttu": { "tupleset": "parent", "computed": "can_share" } }] }
+      },
+      "adminRelations": ["can_delete", "can_share"]
+    },
+    "database": {
+      "relations": {
+        "admin": { "this": ["user", "team#member"] },
+        "reader": { "union": [{ "this": ["user", "team#member"] }, { "computed": "admin" }] },
+        "can_query": { "computed": "reader" },
+        "can_admin": { "computed": "admin" }
+      },
+      "adminRelations": ["can_admin"]
+    }
+  }
+}
