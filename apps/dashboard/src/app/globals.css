@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --surface-0: #f4f4f2;
+  --surface-1: #fcfcfb;
+  --surface-2: #efeeea;
+  --border: #dddcd6;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #77756f;
+  --accent: #2a78d6;
+  --accent-ink: #ffffff;
+  --allow-bg: #e3f4ea;
+  --allow-ink: #0f6b3a;
+  --deny-bg: #fbe7e4;
+  --deny-ink: #a3261c;
+  --warn-bg: #fdf1d8;
+  --warn-ink: #7a5200;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --grid: #e6e5e0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface-0: #121211;
+    --surface-1: #1a1a19;
+    --surface-2: #252523;
+    --border: #353532;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #8f8e86;
+    --accent: #3987e5;
+    --accent-ink: #ffffff;
+    --allow-bg: #13301f;
+    --allow-ink: #7fd6a3;
+    --deny-bg: #3a1a17;
+    --deny-ink: #f0958c;
+    --warn-bg: #362a10;
+    --warn-ink: #f1c76b;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --grid: #2c2c2a;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #121211;
+  --surface-1: #1a1a19;
+  --surface-2: #252523;
+  --border: #353532;
+  --text-primary: #ffffff;
+  --text-secondary: #c3c2b7;
+  --text-muted: #8f8e86;
+  --accent: #3987e5;
+  --accent-ink: #ffffff;
+  --allow-bg: #13301f;
+  --allow-ink: #7fd6a3;
+  --deny-bg: #3a1a17;
+  --deny-ink: #f0958c;
+  --warn-bg: #362a10;
+  --warn-ink: #f1c76b;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --grid: #2c2c2a;
+}
+
+@theme inline {
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-ink: var(--text-primary);
+  --color-ink-2: var(--text-secondary);
+  --color-ink-3: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-allow-bg: var(--allow-bg);
+  --color-allow: var(--allow-ink);
+  --color-deny-bg: var(--deny-bg);
+  --color-deny: var(--deny-ink);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn: var(--warn-ink);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body {
+  background: var(--surface-0);
+  color: var(--text-primary);
+}
+
+.input {
+  @apply w-full rounded-md border border-line bg-surface-1 px-2.5 py-1.5 text-sm text-ink outline-none placeholder:text-ink-3 focus:border-accent;
+}
+.btn {
+  @apply inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink hover:opacity-90 disabled:opacity-50;
+}
+.btn-ghost {
+  @apply inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-1 px-3 py-1.5 text-sm text-ink hover:bg-surface-2 disabled:opacity-50;
+}
+.card {
+  @apply rounded-lg border border-line bg-surface-1;
+}
+.label {
+  @apply mb-1 block text-xs font-medium text-ink-2;
+}
