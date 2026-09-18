@@ -1,0 +1,133 @@
+name: permission-system
+
+x-node-env: &node-env
+  DATABASE_URL: postgres://authz:authz@postgres:5432/authz
+  REDIS_URL: redis://redis:6379
+  AMQP_URL: amqp://authz:authz@rabbitmq:5672
+  PDP_SERVICE_TOKEN: ${PDP_SERVICE_TOKEN:-dev-service-token}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  # ------------------------------------------------------------------ infrastructure
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: authz
+      POSTGRES_PASSWORD: authz
+      POSTGRES_DB: authz
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U authz -d authz"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru", "--save", ""]
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: authz
+      RABBITMQ_DEFAULT_PASS: authz
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  opa:
+    image: openpolicyagent/opa:1.0.0
+    command: ["run", "--server", "--addr=0.0.0.0:8181", "--log-level=info", "--ignore=*_test.rego", "/policies"]
+    volumes: ["./policies/opa:/policies:ro"]
+    ports: ["8181:8181"]
+
+  migrate:
+    build: { context: ., dockerfile: Dockerfile, args: { SERVICE: pdp } }
+    command: ["node", "scripts/migrate.mjs"]
+    environment: *node-env
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  # ------------------------------------------------------------------ application
+  pdp:
+    build: { context: ., dockerfile: Dockerfile, args: { SERVICE: pdp } }
+    environment:
+      <<: *node-env
+      PORT: "8081"
+      OPA_URL: http://opa:8181
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-dev-admin-key}
+      DECISION_CACHE_TTL_SECONDS: "60"
+    ports: ["8081:8081"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      rabbitmq: { condition: service_healthy }
+      opa: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  gateway:
+    build: { context: ., dockerfile: Dockerfile, args: { SERVICE: gateway } }
+    environment:
+      <<: *node-env
+      PORT: "8080"
+      PDP_URL: http://pdp:8081
+      UPSTREAM_URL: http://demo-api:8090
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me-at-least-32-bytes}
+      # Demo only: trusts X-Forwarded-For from anyone so you can simulate client IPs.
+      # In production set this to the address range of your load balancer.
+      TRUST_PROXY: "true"
+    ports: ["8080:8080"]
+    depends_on:
+      pdp: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      demo-api: { condition: service_started }
+    restart: unless-stopped
+
+  worker:
+    build: { context: ., dockerfile: Dockerfile, args: { SERVICE: worker } }
+    environment:
+      <<: *node-env
+      PORT: "8082"
+    ports: ["8082:8082"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      rabbitmq: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  # Upstream is deliberately not published: it is only reachable through the gateway.
+  demo-api:
+    build: { context: ., dockerfile: Dockerfile, args: { SERVICE: demo-api } }
+    environment:
+      PORT: "8090"
+    restart: unless-stopped
+
+  dashboard:
+    build: { context: ., dockerfile: apps/dashboard/Dockerfile }
+    environment:
+      PDP_URL: http://pdp:8081
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-dev-admin-key}
+      DASHBOARD_USER: ${DASHBOARD_USER:-}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-}
+    ports: ["3000:3000"]
+    depends_on:
+      pdp: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
