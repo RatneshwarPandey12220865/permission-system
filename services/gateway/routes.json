@@ -1,0 +1,10 @@
+[
+  { "method": "GET", "path": "/api/folders/:id", "action": "can_view", "resource": "folder:{id}" },
+  { "method": "GET", "path": "/api/docs/:id", "action": "can_view", "resource": "doc:{id}" },
+  { "method": ["PUT", "PATCH"], "path": "/api/docs/:id", "action": "can_edit", "resource": "doc:{id}" },
+  { "method": "DELETE", "path": "/api/docs/:id", "action": "can_delete", "resource": "doc:{id}" },
+  { "method": "POST", "path": "/api/docs/:id/share", "action": "can_share", "resource": "doc:{id}" },
+  { "method": "POST", "path": "/api/databases/:id/query", "action": "can_query", "resource": "database:{id}" },
+  { "method": "POST", "path": "/api/databases/:id/admin", "action": "can_admin", "resource": "database:{id}" },
+  { "method": "GET", "path": "/api/health", "public": true }
+]
