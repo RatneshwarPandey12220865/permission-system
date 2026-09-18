@@ -1,0 +1,42 @@
+{
+  "name": "permission-system",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Zanzibar-style ReBAC + ABAC permission system: PEP gateway, PDP engine, OPA, Redis cache, RabbitMQ invalidation, audit trail and admin dashboard.",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @perm/shared && npm run build -w @perm/pdp -w @perm/gateway -w @perm/worker -w @perm/demo-api",
+    "build:all": "npm run build && npm run build -w @perm/dashboard",
+    "typecheck": "npm run build -w @perm/shared && npm run typecheck --workspaces --if-present",
+    "test": "npm run build -w @perm/shared && vitest run",
+    "infra:up": "docker compose up -d postgres redis rabbitmq opa",
+    "up": "docker compose up -d --build",
+    "down": "docker compose down",
+    "migrate": "node scripts/migrate.mjs",
+    "seed": "node scripts/seed.mjs",
+    "token": "node scripts/token.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "dev:pdp": "npm run dev -w @perm/pdp",
+    "dev:gateway": "npm run dev -w @perm/gateway",
+    "dev:worker": "npm run dev -w @perm/worker",
+    "dev:demo-api": "npm run dev -w @perm/demo-api",
+    "dev:dashboard": "npm run dev -w @perm/dashboard"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.13.1",
+    "jose": "^5.9.6"
+  }
+}
