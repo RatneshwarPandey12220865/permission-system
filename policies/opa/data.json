@@ -1,0 +1,15 @@
+{
+  "config": {
+    "corporate_cidrs": ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "::1/128"],
+    "blocked_countries": ["KP", "IR"],
+    "device_check_sensitivities": ["high", "critical"],
+    "max_os_patch_age_days": 30,
+    "business_hours": {
+      "description": "Mon-Fri 08:00-19:00 UTC",
+      "timezone": "UTC",
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "start_hour": 8,
+      "end_hour": 19
+    }
+  }
+}
